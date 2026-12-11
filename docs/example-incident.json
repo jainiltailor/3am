@@ -1,0 +1,11 @@
+{
+  "time": "03:07",
+  "title": "Two fans get the same seat when booking at the same moment",
+  "where": "booking/seats.py:58",
+  "pattern": "2. Check-then-act race",
+  "likelihood": 2,
+  "impact": 3,
+  "evidence": "PROVEN",
+  "story": "Tickets for a sold-out gig go on sale. Two fans click the last front-row seat within a few milliseconds. Both see it as free, both pay, and both turn up on the night with the same seat number.",
+  "fix": "Reserve the seat with one conditional update that fails if it is already taken."
+}
