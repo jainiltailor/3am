@@ -24,6 +24,7 @@ If the user named a folder, file or area (for example `/3am payments`), focus on
 These apply to every step:
 
 - **Write only inside `3am-report/`** at the project root. Never change or delete any other file in the user's project.
+- **Never apply the fix yourself.** Describe it in the report and stop. Only change the user's code if they explicitly ask you to after reading the report.
 - Never run anything against production, staging or a real external service, and never use real credentials or customer data.
 - You may run the project's existing tests to learn how it works, but nothing that sends emails, charges cards or calls external services.
 - If you find a security vulnerability, say so plainly and recommend reporting it privately.
@@ -101,6 +102,36 @@ Any numbers must be clearly marked as illustrative.>
 ```
 
 Leave out "Also worth a look" if there are no other real candidates. Never pad the report with weak findings.
+
+## Step 6: Draw the incident card
+
+Save the report as `3am-report/incident.json` with these fields:
+
+```json
+{
+  "time": "03:07",
+  "title": "<same title as the report, under about 70 characters>",
+  "where": "<main file:line>",
+  "pattern": "<number and name, for example 2. Check-then-act race>",
+  "likelihood": 3,
+  "impact": 3,
+  "evidence": "PROVEN",
+  "story": "<the 3am story, shortened to at most about 220 characters>",
+  "fix": "<the one-line fix, under about 80 characters>"
+}
+```
+
+`likelihood` and `impact` are whole numbers from 1 to 3. `evidence` is `PROVEN` or `NOT PROVEN`. Pick any time between 02:00 and 04:59 for `time`.
+
+Then run this skill's card script from the project root:
+
+```bash
+python <path to this skill>/scripts/render_card.py 3am-report/incident.json -o 3am-report/incident.svg
+```
+
+Use `python3` if `python` is not found. If it reports that a field is too long, shorten that field and run it again. If Python is not available at all, skip the card and say so.
+
+End your reply by telling the user the card is at `3am-report/incident.svg`, that it opens in any browser, and that you can apply the fix if they ask.
 
 ## When you are unsure
 

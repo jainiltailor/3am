@@ -11,7 +11,9 @@ Find the bug that will wake you up at 3am, before it does.
 
 It never touches production, needs no passwords or keys, and asks before changing your code.
 
-> **In progress:** 3am finds, ranks and proves risks with a test. The incident report card and fix mode arrive in the next versions.
+![A 3am incident card at 03:07, proven by a test: two fans get the same seat when booking at the same moment](docs/example-incident.svg)
+
+> **In progress:** 3am finds, ranks and proves risks, and draws an incident card. Fix mode arrives next.
 
 ## Install
 
@@ -41,7 +43,7 @@ Then open any project in Claude Code and type:
 
 To focus on one area, add it after the command, for example `/3am payments`.
 
-3am writes its proof tests to a `3am-report/` folder in your project and changes nothing else. Add `3am-report/` to your `.gitignore` if you don't want to commit them.
+3am writes its proof test and incident card to a `3am-report/` folder in your project and changes nothing else. Add `3am-report/` to your `.gitignore` if you don't want to commit them.
 
 ## Try the demo shop
 
@@ -62,7 +64,7 @@ Every test passes. 3am's job is to find what the tests miss.
 - [x] [Guide to 12 common outage patterns](skills/3am/references/failure-patterns.md)
 - [x] Installable skill that finds and ranks risks
 - [x] Prove each risk with a test
-- [ ] Incident report card
+- [x] Incident report card
 - [ ] Fix and verify
 - [ ] Results from real open-source projects
 
