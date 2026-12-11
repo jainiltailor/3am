@@ -1,6 +1,6 @@
 ---
 name: 3am
-description: Finds the single bug in a codebase most likely to cause a production outage (double charges, race conditions, missing timeouts, retry storms, leaks, time bombs and more), ranks it by likelihood and impact, and explains what would happen at 3am. Use when the user runs /3am, asks what could break in production, wants a pre-launch or pre-mortem risk check, or asks for the riskiest part of their code.
+description: Finds the single bug in a codebase most likely to cause a production outage (double charges, race conditions, missing timeouts, retry storms, leaks, time bombs and more), ranks it by likelihood and impact, proves it with a local test, and explains what would happen at 3am. Use when the user runs /3am, asks what could break in production, wants a pre-launch or pre-mortem risk check, or asks for the riskiest part of their code.
 ---
 
 # 3am
@@ -11,10 +11,11 @@ Your job is to find **one** risk: the failure most likely to cause a real outage
 
 ## Before you start
 
-Read these two files from this skill's folder. They are the core of how you work:
+Read these files from this skill's folder. They are the core of how you work:
 
 - `references/failure-patterns.md`: the 12 patterns to look for, how to spot each one and how it could be proven
 - `references/ranking.md`: how to score candidates, pick one, label evidence, and the safety rules
+- `references/proving.md`: how to write and run the test that proves a risk
 
 If the user named a folder, file or area (for example `/3am payments`), focus on it. Otherwise scan the whole project.
 
@@ -22,7 +23,7 @@ If the user named a folder, file or area (for example `/3am payments`), focus on
 
 These apply to every step:
 
-- **Only read** in this version. Do not change, create or delete any file in the user's project.
+- **Write only inside `3am-report/`** at the project root. Never change or delete any other file in the user's project.
 - Never run anything against production, staging or a real external service, and never use real credentials or customer data.
 - You may run the project's existing tests to learn how it works, but nothing that sends emails, charges cards or calls external services.
 - If you find a security vulnerability, say so plainly and recommend reporting it privately.
@@ -55,9 +56,16 @@ For each real candidate, note the file and line, the pattern number, and a one-s
 
 Score every candidate using `references/ranking.md` (likelihood × impact), break ties as it describes, and choose the single highest. If nothing scores 4 or more, say the code looks solid for the patterns checked, and report the best candidate anyway as a low-risk finding.
 
-In this version you do not run a test to prove the failure, so the evidence label is **NOT PROVEN** unless an existing test in the project already shows it failing. Explain in one line how it could be proven, using the "Prove it" guidance for its pattern.
+## Step 4: Prove it
 
-## Step 4: Report
+Follow `references/proving.md` to write one test for the chosen risk in `3am-report/`, run it, and decide the verdict:
+
+- **PROVEN:** the test fails on your assertion, for the reason you predicted.
+- **NOT PROVEN:** the test passes, or still cannot run after 3 attempts. Lower the score by 1. If a runner-up now scores higher, you may try to prove that one instead, once.
+
+Be honest. Never reshape the test until it fails just to get a PROVEN result.
+
+## Step 5: Report
 
 Reply in the chat using exactly this structure. Keep it short enough to read in a minute.
 
@@ -67,7 +75,14 @@ Reply in the chat using exactly this structure. Keep it short enough to read in 
 **Where:** `<path/to/file.ext:line>` (and any other key lines)
 **Pattern:** <number and name from failure-patterns.md>
 **Risk score:** <likelihood> × <impact> = <score> out of 9
-**Evidence:** NOT PROVEN (<one line on how it could be proven>)
+**Evidence:** PROVEN or NOT PROVEN
+
+### Proof
+- Test: `3am-report/<file>`
+- Run it: `<exact command>`
+- Result: `<the failure line, for example AssertionError: Customer was charged 2 times for one order>`
+
+<If NOT PROVEN, replace the result with one line saying why.>
 
 ### What happens at 3am
 <A short story, 3 to 5 sentences, of how this fails in production: the trigger,
@@ -89,6 +104,7 @@ Leave out "Also worth a look" if there are no other real candidates. Never pad t
 
 ## When you are unsure
 
+- If the project's tests cannot run at all (missing dependencies, services the tests need), say so and report NOT PROVEN rather than installing anything.
 - If the project is too large to read fully, say which parts you scanned.
 - If a candidate depends on how the app is deployed (for example, how many workers run), say what you assumed.
 - If you cannot tell whether something is a real risk, lower its likelihood score rather than guessing high.
