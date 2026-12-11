@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+.vscode/
+.idea/
+.claude/settings.local.json
+
+# Reports drawn while trying things out
+/3am-report/
