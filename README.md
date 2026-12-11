@@ -29,7 +29,7 @@ Every test passes. 3am's job is to find what the tests miss.
 ## Roadmap
 
 - [x] Demo shop with hidden outage bugs
-- [ ] Guide to common outage patterns
+- [x] [Guide to 12 common outage patterns](skills/3am/references/failure-patterns.md)
 - [ ] Installable skill that finds and ranks risks
 - [ ] Prove each risk with a test
 - [ ] Incident report card
