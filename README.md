@@ -11,7 +11,35 @@ Find the bug that will wake you up at 3am, before it does.
 
 It never touches production, needs no passwords or keys, and asks before changing your code.
 
-> **Early days:** this repo has a demo shop with hidden bugs so far. The installable skill arrives later this week.
+> **Version 0.1:** 3am finds and ranks risks. Proving them with a test, the incident report card and fix mode arrive in the next versions.
+
+## Install
+
+3am works with Claude Code and other coding agents that support Agent Skills (`SKILL.md`).
+
+**macOS or Linux**
+
+```bash
+git clone https://github.com/jainiltailor/3am.git
+mkdir -p ~/.claude/skills
+cp -r 3am/skills/3am ~/.claude/skills/
+```
+
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/jainiltailor/3am.git
+New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+Copy-Item -Recurse 3am\skills\3am "$HOME\.claude\skills\"
+```
+
+Then open any project in Claude Code and type:
+
+```text
+/3am
+```
+
+To focus on one area, add it after the command, for example `/3am payments`.
 
 ## Try the demo shop
 
@@ -30,7 +58,7 @@ Every test passes. 3am's job is to find what the tests miss.
 
 - [x] Demo shop with hidden outage bugs
 - [x] [Guide to 12 common outage patterns](skills/3am/references/failure-patterns.md)
-- [ ] Installable skill that finds and ranks risks
+- [x] Installable skill that finds and ranks risks
 - [ ] Prove each risk with a test
 - [ ] Incident report card
 - [ ] Fix and verify

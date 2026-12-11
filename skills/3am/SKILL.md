@@ -1,0 +1,94 @@
+---
+name: 3am
+description: Finds the single bug in a codebase most likely to cause a production outage (double charges, race conditions, missing timeouts, retry storms, leaks, time bombs and more), ranks it by likelihood and impact, and explains what would happen at 3am. Use when the user runs /3am, asks what could break in production, wants a pre-launch or pre-mortem risk check, or asks for the riskiest part of their code.
+---
+
+# 3am
+
+Find the bug that will wake the user up at 3am, before it does.
+
+Your job is to find **one** risk: the failure most likely to cause a real outage in this codebase. Not a list of style issues. Not fifty warnings. One clear, well-argued risk, plus at most two runners-up.
+
+## Before you start
+
+Read these two files from this skill's folder. They are the core of how you work:
+
+- `references/failure-patterns.md`: the 12 patterns to look for, how to spot each one and how it could be proven
+- `references/ranking.md`: how to score candidates, pick one, label evidence, and the safety rules
+
+If the user named a folder, file or area (for example `/3am payments`), focus on it. Otherwise scan the whole project.
+
+## Safety rules
+
+These apply to every step:
+
+- **Only read** in this version. Do not change, create or delete any file in the user's project.
+- Never run anything against production, staging or a real external service, and never use real credentials or customer data.
+- You may run the project's existing tests to learn how it works, but nothing that sends emails, charges cards or calls external services.
+- If you find a security vulnerability, say so plainly and recommend reporting it privately.
+
+## Step 1: Understand the project
+
+Spend a few minutes learning what the code does before hunting:
+
+- Language, framework and how the app runs (web app, worker, CLI, library)
+- Where the important actions happen: payments, orders, sign-ups, messages, data writes
+- What it talks to: databases, queues, caches, third-party APIs, scheduled jobs
+- How the tests run, and what they cover
+
+Skip vendored code, generated code, build output and dependencies.
+
+## Step 2: Find candidates
+
+Go through the 12 patterns in `references/failure-patterns.md`. For each one, use its "Spot it" hints to search, then **read the surrounding code** to confirm. A search match on its own is not a finding.
+
+Pay the most attention to code that:
+
+- moves money, stock, seats or other things that are limited
+- calls something outside the app
+- retries, runs in parallel, or runs on a schedule
+- handles failures (the `except`, `catch` and error branches)
+
+For each real candidate, note the file and line, the pattern number, and a one-sentence description of how it fails.
+
+## Step 3: Rank and choose
+
+Score every candidate using `references/ranking.md` (likelihood × impact), break ties as it describes, and choose the single highest. If nothing scores 4 or more, say the code looks solid for the patterns checked, and report the best candidate anyway as a low-risk finding.
+
+In this version you do not run a test to prove the failure, so the evidence label is **NOT PROVEN** unless an existing test in the project already shows it failing. Explain in one line how it could be proven, using the "Prove it" guidance for its pattern.
+
+## Step 4: Report
+
+Reply in the chat using exactly this structure. Keep it short enough to read in a minute.
+
+```markdown
+## 3am report: <short, plain title of the failure>
+
+**Where:** `<path/to/file.ext:line>` (and any other key lines)
+**Pattern:** <number and name from failure-patterns.md>
+**Risk score:** <likelihood> × <impact> = <score> out of 9
+**Evidence:** NOT PROVEN (<one line on how it could be proven>)
+
+### What happens at 3am
+<A short story, 3 to 5 sentences, of how this fails in production: the trigger,
+what the code does, and what customers or the team experience. Use plain language.
+Any numbers must be clearly marked as illustrative.>
+
+### Why the tests miss it
+<One or two sentences.>
+
+### The fix, in one line
+<The usual fix for this case. Do not apply it.>
+
+### Also worth a look
+- <runner-up 1: file:line, pattern, one line>
+- <runner-up 2: file:line, pattern, one line>
+```
+
+Leave out "Also worth a look" if there are no other real candidates. Never pad the report with weak findings.
+
+## When you are unsure
+
+- If the project is too large to read fully, say which parts you scanned.
+- If a candidate depends on how the app is deployed (for example, how many workers run), say what you assumed.
+- If you cannot tell whether something is a real risk, lower its likelihood score rather than guessing high.
