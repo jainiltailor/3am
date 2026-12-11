@@ -7,4 +7,4 @@ __pycache__/
 .claude/settings.local.json
 
 # Reports drawn while trying things out
-/3am-report/
+3am-report/
