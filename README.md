@@ -1,5 +1,7 @@
 # 3am
 
+[![CI](https://github.com/jainiltailor/3am/actions/workflows/ci.yml/badge.svg)](https://github.com/jainiltailor/3am/actions/workflows/ci.yml)
+
 Find the bug that will wake you up at 3am, before it does.
 
 3am is an AI skill for coding agents such as Claude Code. Run it in your project and it will:
@@ -13,7 +15,7 @@ It never touches production, needs no passwords or keys, and asks before changin
 
 ![A 3am incident card at 03:07, proven by a test: two fans get the same seat when booking at the same moment](docs/example-incident.svg)
 
-> **In progress:** 3am finds, ranks and proves risks, and draws an incident card. Fix mode arrives next.
+> **Almost there:** 3am finds, proves and fixes risks. Version 1.0 lands with results from real open-source projects.
 
 ## Install
 
@@ -43,6 +45,8 @@ Then open any project in Claude Code and type:
 
 To focus on one area, add it after the command, for example `/3am payments`.
 
+After reading the report, ask 3am to **apply the fix**. It changes only what the fix needs, runs the proof test again to show it now passes, and runs your existing tests to check nothing else broke. It never commits or pushes for you.
+
 3am writes its proof test and incident card to a `3am-report/` folder in your project and changes nothing else. Add `3am-report/` to your `.gitignore` if you don't want to commit them.
 
 ## Try the demo shop
@@ -65,7 +69,7 @@ Every test passes. 3am's job is to find what the tests miss.
 - [x] Installable skill that finds and ranks risks
 - [x] Prove each risk with a test
 - [x] Incident report card
-- [ ] Fix and verify
+- [x] Fix and verify
 - [ ] Results from real open-source projects
 
 ## Licence

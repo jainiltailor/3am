@@ -8,6 +8,8 @@ All notable changes to 3am are listed here. Versions follow [Semantic Versioning
 - Proof step: 3am writes a test in `3am-report/` that shows the failure happening, runs it, and reports PROVEN or NOT PROVEN
 - Guide to writing proof tests for each of the 12 patterns
 - Incident card: 3am draws a shareable SVG of the simulated incident in `3am-report/incident.svg`
+- Fix mode: when asked, 3am applies the smallest fix, reruns the proof test and your existing tests, and marks the card "Fixed and verified"
+- Tests for the skill and card script, and a GitHub Actions workflow that runs them on every pull request
 
 ### Changed
 - 3am may now create files inside `3am-report/`, and nowhere else in your project

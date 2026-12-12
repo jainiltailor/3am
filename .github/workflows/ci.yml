@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Test the skill and card script
+        run: python -m unittest discover -s tests -v
+
+      - name: Test the demo shop
+        working-directory: examples/demo-shop
+        run: python -m unittest discover -s tests -v
+
+      - name: Draw the example card
+        run: python skills/3am/scripts/render_card.py docs/example-incident.json -o /tmp/card.svg
