@@ -25,6 +25,12 @@ ALARM = "#FF5A5F"
 PROVEN = "#3DDC97"
 UNPROVEN = "#FFB547"
 
+BADGES = {
+    "PROVEN": ("Proven by a test", PROVEN),
+    "NOT PROVEN": ("Not proven", UNPROVEN),
+    "FIXED": ("Fixed and verified", PROVEN),
+}
+
 REQUIRED = ("title", "where", "pattern", "likelihood", "impact", "evidence", "story", "fix")
 
 
@@ -84,8 +90,8 @@ def load_incident(path):
     for key in ("likelihood", "impact"):
         if data[key] not in (1, 2, 3):
             raise CardError(f"'{key}' must be 1, 2 or 3.")
-    if data["evidence"] not in ("PROVEN", "NOT PROVEN"):
-        raise CardError("'evidence' must be PROVEN or NOT PROVEN.")
+    if data["evidence"] not in BADGES:
+        raise CardError("'evidence' must be PROVEN, NOT PROVEN or FIXED.")
     for key in ("title", "where", "pattern", "story", "fix", "time"):
         if key in data and not isinstance(data[key], str):
             raise CardError(f"'{key}' must be text.")
@@ -102,9 +108,7 @@ def text(x, y, content, size, fill, weight=400, family=SANS, anchor="start"):
 def render_card(incident):
     """Return a complete SVG document for an incident."""
     time = incident.get("time", "03:07")
-    proven = incident["evidence"] == "PROVEN"
-    badge_colour = PROVEN if proven else UNPROVEN
-    badge_label = "Proven by a test" if proven else "Not proven"
+    badge_label, badge_colour = BADGES[incident["evidence"]]
     score = incident["likelihood"] * incident["impact"]
 
     title_lines = wrap(incident["title"], 46, 1000, 2, "title")
@@ -124,10 +128,10 @@ def render_card(incident):
         f'<circle cx="78" cy="82" r="20" fill="none" stroke="{ALARM}" stroke-opacity="0.35" stroke-width="3"/>',
         text(112, 99, time, 52, TEXT, 800, MONO),
         text(286, 96, "Simulated incident", 24, MUTED, 500),
-        f'<rect x="{WIDTH - 300}" y="58" width="240" height="48" rx="24" fill="none" '
+        f'<rect x="{WIDTH - 330}" y="58" width="270" height="48" rx="24" fill="none" '
         f'stroke="{badge_colour}" stroke-width="3"/>',
-        f'<circle cx="{WIDTH - 268}" cy="82" r="8" fill="{badge_colour}"/>',
-        text(WIDTH - 250, 90, badge_label, 22, badge_colour, 700),
+        f'<circle cx="{WIDTH - 298}" cy="82" r="8" fill="{badge_colour}"/>',
+        text(WIDTH - 280, 90, badge_label, 22, badge_colour, 700),
     ]
 
     y = 190
