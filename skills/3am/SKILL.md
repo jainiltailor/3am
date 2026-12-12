@@ -1,6 +1,6 @@
 ---
 name: 3am
-description: Finds the single bug in a codebase most likely to cause a production outage (double charges, race conditions, missing timeouts, retry storms, leaks, time bombs and more), ranks it by likelihood and impact, proves it with a local test, and explains what would happen at 3am. Use when the user runs /3am, asks what could break in production, wants a pre-launch or pre-mortem risk check, or asks for the riskiest part of their code.
+description: Finds the single bug in a codebase most likely to cause a production outage (double charges, race conditions, missing timeouts, retry storms, leaks, time bombs and more), ranks it by likelihood and impact, proves it with a local test, explains what would happen at 3am, and can fix it and verify the fix. Use when the user runs /3am, asks what could break in production, wants a pre-launch or pre-mortem risk check, or asks for the riskiest part of their code.
 ---
 
 # 3am
@@ -23,8 +23,8 @@ If the user named a folder, file or area (for example `/3am payments`), focus on
 
 These apply to every step:
 
-- **Write only inside `3am-report/`** at the project root. Never change or delete any other file in the user's project.
-- **Never apply the fix yourself.** Describe it in the report and stop. Only change the user's code if they explicitly ask you to after reading the report.
+- **Write only inside `3am-report/`** at the project root. Never change or delete any other file in the user's project, except in step 7 when the user has asked for a fix.
+- **Never apply the fix yourself.** Describe it in the report and stop. Only change the user's code if they explicitly ask you to after reading the report, and then follow step 7.
 - Never run anything against production, staging or a real external service, and never use real credentials or customer data.
 - You may run the project's existing tests to learn how it works, but nothing that sends emails, charges cards or calls external services.
 - If you find a security vulnerability, say so plainly and recommend reporting it privately.
@@ -121,7 +121,7 @@ Save the report as `3am-report/incident.json` with these fields:
 }
 ```
 
-`likelihood` and `impact` are whole numbers from 1 to 3. `evidence` is `PROVEN` or `NOT PROVEN`. Pick any time between 02:00 and 04:59 for `time`.
+`likelihood` and `impact` are whole numbers from 1 to 3. `evidence` is `PROVEN` or `NOT PROVEN` (and `FIXED` only after step 7). Pick any time between 02:00 and 04:59 for `time`.
 
 Then run this skill's card script from the project root:
 
@@ -131,7 +131,33 @@ python <path to this skill>/scripts/render_card.py 3am-report/incident.json -o 3
 
 Use `python3` if `python` is not found. If it reports that a field is too long, shorten that field and run it again. If Python is not available at all, skip the card and say so.
 
-End your reply by telling the user the card is at `3am-report/incident.svg`, that it opens in any browser, and that you can apply the fix if they ask.
+End your reply by telling the user the card is at `3am-report/incident.svg`, that it opens in any browser, and that you can apply and verify the fix if they ask (step 7).
+
+## Step 7: Fix and verify (only when asked)
+
+Do this only if the user explicitly asks you to fix the risk after reading the report, for example "apply the fix" or "/3am fix". This is the only step where you may change the user's code.
+
+1. **Check the proof exists.** If there is no proof test in `3am-report/`, or it was NOT PROVEN, tell the user the fix cannot be verified and ask whether to go ahead anyway.
+2. **Make the smallest change that fixes this one risk.** Follow the project's style. Do not refactor, rename or fix anything else, and do not add dependencies. If the right fix needs a change outside this codebase (for example, a setting at the payment provider), say so and change only what is here.
+3. **Never edit the proof test** to make it pass. If the fix needs the test to call the code differently because a signature changed, explain that and keep the test's check exactly the same.
+4. **Run the proof test.** It must now pass. If it still fails, try again, at most 3 attempts in total. If it still fails, undo your changes and report that the fix did not work.
+5. **Run the project's existing tests.** They must still pass. If any test that passed before now fails, undo your changes and report which test broke.
+6. **Update the card.** Set `evidence` to `FIXED` in `3am-report/incident.json` and draw the card again.
+
+Then reply with:
+
+```markdown
+## 3am fix: <same title>
+
+**Changed:** <each file, and one line on what changed>
+**Proof test:** now passes (`<command>`)
+**Existing tests:** <number> passed, 0 failed (`<command>`)
+**Card:** `3am-report/incident.svg` now shows "Fixed and verified"
+
+<One or two sentences on anything the user should still do, such as checking the provider supports idempotency keys, or deploying.>
+```
+
+Do not commit, push or open a pull request unless the user asks.
 
 ## When you are unsure
 
