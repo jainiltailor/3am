@@ -2,9 +2,11 @@
 
 All notable changes to 3am are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-13
 
 ### Added
+- Full README with usage, safety notes and FAQ
+- Results page, contributing guide and an issue template for sharing results
 - Proof step: 3am writes a test in `3am-report/` that shows the failure happening, runs it, and reports PROVEN or NOT PROVEN
 - Guide to writing proof tests for each of the 12 patterns
 - Incident card: 3am draws a shareable SVG of the simulated incident in `3am-report/incident.svg`
