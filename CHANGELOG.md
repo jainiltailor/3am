@@ -2,6 +2,14 @@
 
 All notable changes to 3am are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.1.0] - 2026-12-17
+
+### Added
+- `3am.py`: a command-line tool at the top of the repository. It works from a downloaded ZIP with Python 3.9 or newer and nothing to install: `scan` lists places worth checking for 8 of the 12 patterns, `patterns` prints the checklist, `new` starts an incident file and `card` draws it
+- `PROMPT.md`: the whole skill in one file, for ChatGPT, Gemini, Copilot or any other AI chat, with notes on what to do when the chat can't run commands. `tools/build_prompt.py` builds it from the skill files, and the tests fail if it falls out of date
+- Install steps for every agent that reads `SKILL.md`: one `npx skills add` command, a table of skills folders, and a ZIP for the Claude apps
+- Tests for the command-line tool and the prompt
+
 ## [1.0.0] - 2026-12-13
 
 ### Added

@@ -30,5 +30,11 @@ jobs:
         working-directory: examples/demo-shop
         run: python -m unittest discover -s tests -v
 
-      - name: Draw the example card
-        run: python skills/3am/scripts/render_card.py docs/example-incident.json -o /tmp/card.svg
+      - name: Check PROMPT.md is up to date
+        run: python tools/build_prompt.py --check
+
+      - name: Try the command-line tool
+        run: |
+          python 3am.py patterns
+          python 3am.py scan skills
+          python 3am.py card docs/example-incident.json -o /tmp/card.svg

@@ -9,7 +9,7 @@ Find the bug that will wake you up at 3am, before it does.
 
 Your tests pass. Your code review looked fine. Then at 3am a payment reply gets lost, two customers buy the last item at once, or a partner API slows down, and production falls over.
 
-3am is an AI skill for coding agents such as Claude Code. Type `/3am` in your project and it will:
+3am is an AI skill for coding agents such as Claude Code, Codex, Cursor, GitHub Copilot and Gemini CLI. It also works in any AI chat, and its scanner and card run with no AI at all. Type `/3am` in your project and it will:
 
 1. **Find** the one bug most likely to cause an outage, out of 12 common patterns
 2. **Prove** it with a test that runs on your computer, or say honestly that it could not
@@ -20,9 +20,29 @@ One risk, proven, beats fifty warnings nobody reads.
 
 ## Install
 
-3am works with Claude Code and other coding agents that support Agent Skills (`SKILL.md`).
+3am uses the open [Agent Skills](https://agentskills.io) format (`SKILL.md`), so the
+same files work in Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and many other
+AI agents.
 
-**macOS or Linux**
+**Any agent, one command.** With [Node.js](https://nodejs.org) installed:
+
+```bash
+npx skills add jainiltailor/3am
+```
+
+It asks which of your agents to install it for. Add `-g` to make it available in every project.
+
+**By hand.** Copy the `skills/3am` folder into your agent's skills folder, then restart the agent:
+
+| Agent | Skills folder |
+|---|---|
+| Claude Code | `~/.claude/skills/` |
+| Codex | `~/.codex/skills/` |
+| Cursor | `~/.cursor/skills/` |
+| Gemini CLI | `~/.gemini/skills/` |
+| GitHub Copilot | `~/.copilot/skills/` |
+
+For example, for Claude Code on macOS or Linux:
 
 ```bash
 git clone https://github.com/jainiltailor/3am.git
@@ -30,19 +50,24 @@ mkdir -p ~/.claude/skills
 cp -r 3am/skills/3am ~/.claude/skills/
 ```
 
-**Windows (PowerShell)**
+On Windows, in PowerShell:
 
 ```powershell
 git clone https://github.com/jainiltailor/3am.git
 New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
-Copy-Item -Recurse 3am\skills\3am "$HOME\.claude\skills\"
+Copy-Item -Recurse -Force 3am\skills\3am "$HOME\.claude\skills\"
 ```
 
-Restart Claude Code after installing so it picks up the skill.
+**Claude apps.** Download `3am-skill.zip` from the
+[latest release](https://github.com/jainiltailor/3am/releases/latest) and add it as a
+skill in Claude's settings.
+
+No agent? 3am also works [in any AI chat](#use-it-in-any-ai-chat) and
+[without AI](#use-it-without-ai).
 
 ## Use it
 
-Open a project in Claude Code and type:
+Open a project in your coding agent and type:
 
 ```text
 /3am
@@ -66,6 +91,30 @@ Proof:       python 3am-report/test_seat_race.py
 followed by what happens at 3am, why your tests miss it, a one-line fix and up to two runners-up. The incident card is saved as `3am-report/incident.svg`.
 
 When you're ready, say **"apply the fix"**. 3am makes the smallest change it can, reruns the proof test (which must now pass) and your existing tests (which must still pass), and marks the card "Fixed and verified". If anything breaks, it undoes its changes.
+
+## Use it in any AI chat
+
+No skills support? [PROMPT.md](PROMPT.md) is the whole skill in one file. Paste it into
+ChatGPT, Gemini, Copilot, Claude or any other AI chat, or upload it, then ask: share your code and say "Find the bug that will wake me up at 3am."
+
+The chat does the thinking and writes the proof test for you to run, plus `incident.json` for the card. Draw the card with the command-line tool below. `python 3am.py prompt` prints the same file.
+
+## Use it without AI
+
+Download this repository (**Code**, then **Download ZIP**), unzip it, and run it with
+Python 3.9 or newer. Nothing to install.
+
+```
+python 3am.py scan path/to/your/project   # places worth checking, grouped by pattern
+python 3am.py patterns                    # the 12 failure patterns as a checklist
+python 3am.py new                         # 3am-report/incident.json, ready to fill in
+python 3am.py card                        # draws 3am-report/incident.svg
+```
+
+`scan` searches for 8 of the 12 patterns. It only reads files: it never runs your code
+and never sends anything anywhere. What it finds are hints to check by hand, not proven
+bugs. Ranking them and proving one with a test is the part the AI does. Use `python3` if
+`python` is not found.
 
 ## What it looks for
 
