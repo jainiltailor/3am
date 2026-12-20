@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/jainiltailor/3am/actions/workflows/ci.yml/badge.svg)](https://github.com/jainiltailor/3am/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-[![Security: A — Skills Directory](https://skillsdirectory.com)](https://skillsdirectory.com)
+[![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/jainiltailor-3am/badge)](https://www.skillsdirectory.com/skills/jainiltailor-3am)
 
 Find the bug that will wake you up at 3am, before it does.
 
